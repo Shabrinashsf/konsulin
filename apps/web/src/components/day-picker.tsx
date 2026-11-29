@@ -3,14 +3,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IconButton } from "./ui";
 import { api } from "../lib/api";
-import { addDays, todayWIB } from "../lib/time";
+import { addDays, fmtMonth, gridStart, todayWIB } from "../lib/time";
 import type { DayStatus } from "../lib/types";
-
-const monthName = new Intl.DateTimeFormat("id-ID", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export function DayPicker({
   projectId,
@@ -24,8 +18,7 @@ export function DayPicker({
   // opens on the month of the current value (e.g. rescheduling a meeting next month)
   const [month, setMonth] = useState((value || todayWIB()).slice(0, 7)); // YYYY-MM
   const first = `${month}-01`;
-  const weekday = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
-  const from = addDays(first, -weekday),
+  const from = gridStart(first),
     to = addDays(from, 41);
   const days = useQuery({
     queryKey: ["available-days", projectId, from],
@@ -52,7 +45,7 @@ export function DayPicker({
           onClick={() => shift(-1)}
         />
         <p className="flex-1 text-center font-medium capitalize">
-          {monthName.format(new Date(`${first}T00:00:00Z`))}
+          {fmtMonth(first)}
         </p>
         <IconButton
           icon="chevron_right"

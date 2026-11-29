@@ -1,5 +1,5 @@
 // tracer-study-web shell: fixed 60px top bar (logo, page title, user pill), 240px white sidebar.
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, HeaderSlot, Icon, Loading } from "./ui";
@@ -97,24 +97,8 @@ function SidebarItem({
 export function AppShell() {
   const { user, ready, logout } = useAuth();
   const [open, setOpen] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const loc = useLocation();
-  // close the profile menu on outside click or Escape
-  useEffect(() => {
-    if (!menu) return;
-    const onDown = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menu]);
   const pending = useQuery({
     queryKey: ["invitations", "me", "pending"],
     queryFn: () =>
@@ -167,10 +151,9 @@ export function AppShell() {
           </NavLink>
         </div>
         <div ref={setSlot} className="min-w-0 flex-1 px-2 lg:px-[25px]" />
-        <div ref={menuRef} className="relative mr-3 shrink-0 sm:mr-5">
+        <div className="mr-3 shrink-0 sm:mr-5">
           <button
-            onClick={() => setMenu((m) => !m)}
-            aria-expanded={menu}
+            popoverTarget="profile-menu"
             className="flex items-center gap-2 rounded-full py-1 pr-3 pl-1 transition hover:bg-surface-muted"
           >
             <Avatar name={user.name} className="size-8" />
@@ -178,34 +161,35 @@ export function AppShell() {
               {user.name}
             </span>
           </button>
-          {menu && (
-            <div
-              role="menu"
-              className="absolute right-0 z-30 mt-2 w-[280px] max-w-[calc(100vw-24px)] rounded-xl border border-border bg-surface shadow-overlay"
-            >
-              <div className="px-4 py-3.5">
-                <p className="font-semibold">{user.name}</p>
-                <p className="mt-0.5 text-[13px] text-fg-soft">
-                  {user.role === "lecturer"
-                    ? "Dosen"
-                    : `Mahasiswa · ${user.nrp}`}
+          {/* native popover: light-dismiss + Escape for free; fixed under the 60px top bar */}
+          <div
+            id="profile-menu"
+            popover="auto"
+            role="menu"
+            className="fixed inset-auto top-[64px] right-3 m-0 w-[280px] max-w-[calc(100vw-24px)] rounded-xl border border-border bg-surface p-0 text-fg shadow-overlay sm:right-5"
+          >
+            <div className="px-4 py-3.5">
+              <p className="font-semibold">{user.name}</p>
+              <p className="mt-0.5 text-[13px] text-fg-soft">
+                {user.role === "lecturer"
+                  ? "Dosen"
+                  : `Mahasiswa · ${user.nrp}`}
+              </p>
+              <p className="text-[13px] text-fg-muted">{user.email}</p>
+              {user.studyProgram && (
+                <p className="text-[13px] text-fg-muted">
+                  {user.studyProgram.name} · {user.cohortYear}
                 </p>
-                <p className="text-[13px] text-fg-muted">{user.email}</p>
-                {user.studyProgram && (
-                  <p className="text-[13px] text-fg-muted">
-                    {user.studyProgram.name} · {user.cohortYear}
-                  </p>
-                )}
-              </div>
-              <button
-                role="menuitem"
-                className="flex w-full items-center gap-2 rounded-b-xl border-t border-border px-4 py-3 text-danger hover:bg-surface-muted"
-                onClick={() => logout()}
-              >
-                <Icon name="logout" className="text-[20px]" /> Keluar
-              </button>
+              )}
             </div>
-          )}
+            <button
+              role="menuitem"
+              className="flex w-full items-center gap-2 rounded-b-xl border-t border-border px-4 py-3 text-danger hover:bg-surface-muted"
+              onClick={() => logout()}
+            >
+              <Icon name="logout" className="text-[20px]" /> Keluar
+            </button>
+          </div>
         </div>
       </header>
 

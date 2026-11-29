@@ -23,7 +23,7 @@ import {
 import { ModeBadge } from "../components/status";
 import { api } from "../lib/api";
 import { useMe } from "../lib/auth";
-import { addDays, fmtLongDate, todayWIB, wibTime } from "../lib/time";
+import { addDays, fmtLongDate, fmtMonth, gridStart, todayWIB, wibTime } from "../lib/time";
 import type {
   Blackout,
   Consultation,
@@ -74,11 +74,6 @@ const FILTERS: [ConsultationView | "", string][] = [
   ["completed", "Selesai"],
 ];
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-const monthName = new Intl.DateTimeFormat("id-ID", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 const weekdayName = new Intl.DateTimeFormat("id-ID", {
   weekday: "long",
   timeZone: "UTC",
@@ -108,7 +103,7 @@ export function CalendarPage() {
   };
 
   const first = `${month}-01`;
-  const from = addDays(first, -((utc(first).getUTCDay() + 6) % 7)); // Monday on/before the 1st
+  const from = gridStart(first);
   const to = addDays(from, 41);
   const shift = (n: number) => {
     const d = utc(first);
@@ -184,7 +179,7 @@ export function CalendarPage() {
             />
           </div>
           <h2 className="text-title-section font-semibold capitalize">
-            {monthName.format(utc(first))}
+            {fmtMonth(first)}
           </h2>
           <Button
             size="sm"
@@ -424,7 +419,7 @@ function DayPanel({
             {weekdayName.format(utc(day))}
           </p>
           <p className="text-xs text-fg-muted capitalize">
-            {monthName.format(utc(day))} · {items.length} bimbingan
+            {fmtMonth(day)} · {items.length} bimbingan
           </p>
         </div>
       </div>

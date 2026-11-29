@@ -1,7 +1,7 @@
 // Left panel of the login/register pages: tagline + a slideshow of the main features.
 // Each slide shows a small replica of the real screen, built from the app's own components
 // (badges, buttons, table, calendar cells) with static text. Nothing here is wired to data.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Avatar, Badge, Button, Icon, Table } from "../components/ui";
 import {
   ConsultationBadge,
@@ -203,12 +203,17 @@ function DraftMock() {
 // ---------- 3. Revisi ----------
 function RevisionMock() {
   const step = useSteps([1200, 2200]);
-  const items: { text: string; done: boolean; wait: boolean }[] = [
-    { text: "Perjelas rumusan masalah", done: step >= 1, wait: step < 1 },
-    { text: "Tambahkan tabel perbandingan", done: step >= 2, wait: step < 2 },
-    { text: "Rapikan daftar pustaka", done: false, wait: false },
-  ];
-  const verified = items.filter((i) => i.done).length;
+  // the first two get verified one per step; the last stays open
+  const items = [
+    "Perjelas rumusan masalah",
+    "Tambahkan tabel perbandingan",
+    "Rapikan daftar pustaka",
+  ].map((text, i) => ({
+    text,
+    done: step > i,
+    wait: i < 2 && step <= i,
+  }));
+  const verified = step;
   return (
     <>
       <Window title="Revisi · Bab 3 Metodologi">
@@ -358,26 +363,11 @@ const SLIDES = [
 
 export function AuthHero() {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { tag, title, body, mock: Mock } = SLIDES[i];
-  useEffect(() => () => clearTimeout(timer.current), []);
-  /** Fade the current slide out, then swap, so slides crossfade instead of cutting. */
-  const go = (n: number) => {
-    if (leaving || n === i) return;
-    setLeaving(true);
-    timer.current = setTimeout(() => {
-      setI(n);
-      setLeaving(false);
-    }, 350);
-  };
 
   return (
     <div
       className="relative flex min-h-0 flex-1 flex-col justify-center gap-5"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       <div>
         <h2 className="max-w-xl text-[32px] leading-[1.15] font-bold tracking-tight xl:text-[36px]">
@@ -391,11 +381,7 @@ export function AuthHero() {
         </p>
       </div>
 
-      <div
-        className={`grid items-center gap-6 transition-all duration-[350ms] ease-in xl:grid-cols-[200px_1fr] ${
-          leaving ? "-translate-y-2 opacity-0" : ""
-        }`}
-      >
+      <div className="grid items-center gap-6 xl:grid-cols-[200px_1fr]">
         <div key={`t${i}`} className="a-rise">
           <span className="text-xs font-semibold tracking-wide text-primary-line uppercase">
             {tag}
@@ -417,7 +403,7 @@ export function AuthHero() {
           <button
             key={s.tag}
             aria-label={s.tag}
-            onClick={() => go(n)}
+            onClick={() => setI(n)}
             className={`relative h-1.5 overflow-hidden rounded-full bg-white/25 transition-[width,background-color] duration-500 ease-out ${
               n === i ? "w-12" : "w-3 hover:bg-white/45"
             }`}
@@ -425,11 +411,8 @@ export function AuthHero() {
             {n === i && (
               <span
                 className="a-fill absolute inset-0 origin-left bg-accent"
-                style={{
-                  animationDuration: `${SLIDE_MS}ms`,
-                  animationPlayState: paused ? "paused" : "running",
-                }}
-                onAnimationEnd={() => go((i + 1) % SLIDES.length)}
+                style={{ animationDuration: `${SLIDE_MS}ms` }}
+                onAnimationEnd={() => setI((i + 1) % SLIDES.length)}
               />
             )}
           </button>

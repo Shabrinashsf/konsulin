@@ -24,7 +24,9 @@ import {
   daysBetween,
   fmtDate,
   fmtLongDate,
+  fmtMonth,
   fmtRange,
+  gridStart,
   todayWIB,
   wibTime,
 } from "../lib/time";
@@ -36,11 +38,6 @@ import type {
   Consultation,
 } from "../lib/types";
 
-const monthName = new Intl.DateTimeFormat("id-ID", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 const HATCH =
   "bg-[repeating-linear-gradient(135deg,var(--color-danger-subtle)_0_6px,var(--color-surface)_6px_12px)]";
 
@@ -74,10 +71,7 @@ export function SchedulePage() {
   const [affected, setAffected] = useState<AffectedConsultation[] | null>(null);
 
   const first = `${month}-01`;
-  const gridFrom = addDays(
-    first,
-    -((new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7),
-  );
+  const gridFrom = gridStart(first);
   const gridTo = addDays(gridFrom, 41);
   const shift = (n: number) => {
     const d = new Date(`${first}T00:00:00Z`);
@@ -232,7 +226,7 @@ export function SchedulePage() {
               />
             </div>
             <h2 className="text-title-section font-semibold capitalize">
-              {monthName.format(new Date(`${first}T00:00:00Z`))}
+              {fmtMonth(first)}
             </h2>
             <Button
               size="sm"

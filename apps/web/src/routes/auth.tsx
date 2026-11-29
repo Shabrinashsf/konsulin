@@ -18,11 +18,9 @@ import type { StudyProgram } from "../lib/types";
 
 function AuthLayout({
   title,
-  subtitle,
   children,
 }: {
   title: string;
-  subtitle: string;
   children: ReactNode;
 }) {
   return (
@@ -47,7 +45,6 @@ function AuthLayout({
           <h1 className="text-[28px] leading-tight font-bold tracking-tight text-fg">
             {title}
           </h1>
-          <p className="mt-1.5 mb-5 text-fg-muted">{subtitle}</p>
           {children}
         </div>
       </main>
@@ -72,10 +69,7 @@ export function LoginPage() {
     m.mutate();
   };
   return (
-    <AuthLayout
-      title="Selamat datang kembali"
-      subtitle="Masuk untuk melanjutkan bimbingan Anda."
-    >
+    <AuthLayout title="Selamat datang kembali">
       <form onSubmit={submit} className="flex flex-col gap-3">
         {m.error && <Alert tone="danger">{errorMessage(m.error)}</Alert>}
         <Field label="Email" required>
@@ -140,10 +134,7 @@ export function RegisterPage() {
   });
   const year = new Date().getFullYear();
   return (
-    <AuthLayout
-      title="Buat akun mahasiswa"
-      subtitle="Akun dosen dibuat oleh admin, tidak perlu mendaftar."
-    >
+    <AuthLayout title="Buat akun mahasiswa">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -200,11 +191,7 @@ export function RegisterPage() {
             required
           />
         </Field>
-        <Field
-          label="Program studi"
-          hint="Tidak dapat diubah setelah daftar"
-          required
-        >
+        <Field label="Program studi" required>
           <Select
             value={f.studyProgramId}
             onChange={set("studyProgramId")}

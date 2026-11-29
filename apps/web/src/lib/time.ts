@@ -24,9 +24,17 @@ export const daysBetween = (a: string, b: string) =>
   Math.round(
     (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000,
   );
-/** WIB date + "HH:mm" → ISO instant. */
-export const wibIso = (date: string, time: string) =>
-  new Date(`${date}T${time}:00+07:00`).toISOString();
+const monthName = new Intl.DateTimeFormat("id-ID", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+/** "Desember 2026" for a "YYYY-MM-DD". */
+export const fmtMonth = (date: string) =>
+  monthName.format(new Date(`${date}T00:00:00Z`));
+/** Monday on/before a month's 1st: the first cell of a 6-week (42-day) grid. */
+export const gridStart = (first: string) =>
+  addDays(first, -((new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7));
 export const startOfWibDay = (date: string) =>
   new Date(`${date}T00:00:00+07:00`);
 

@@ -309,15 +309,6 @@ export const Select = ({
     {children}
   </select>
 );
-export const Check = ({
-  label,
-  ...p
-}: InputHTMLAttributes<HTMLInputElement> & { label: string }) => (
-  <label className="inline-flex items-center gap-2">
-    <input type="checkbox" {...p} className="size-4 accent-primary" />
-    {label}
-  </label>
-);
 
 // ---------- Chip (.chip.chip-primary.chip-check) & Tabs (.nav-line) ----------
 export const Chip = ({
@@ -576,14 +567,12 @@ export function Pager({
   onPage,
   limit,
   onLimit,
-  sizes = [10, 20, 50, 100],
 }: {
   meta?: { page: number; limit?: number; totalPages: number; total: number };
   onPage: (p: number) => void;
   /** With onLimit, shows "Tampilkan N data"; the caller resets to page 1. */
   limit?: number;
   onLimit?: (n: number) => void;
-  sizes?: number[];
 }) {
   // one page still shows the footer (total + disabled controls); only an empty list hides it
   if (!meta || meta.total === 0) return null;
@@ -615,7 +604,7 @@ export function Pager({
               value={limit}
               onChange={(e) => onLimit(Number(e.target.value))}
             >
-              {sizes.map((n) => (
+              {[10, 20, 50, 100].map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
