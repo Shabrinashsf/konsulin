@@ -168,3 +168,5 @@ affects new uploads. Downloads are streamed through the API with the same access
 
 12 tables (11 + `study_programs` as master data). The logbook has no table: it is `consultations` with status
 `completed` and its `summary`. File metadata lives on `submission_versions`, the only place files are used.
+
+Tables, enums, constraints and the reasoning behind them: [`docs/database.md`](../../docs/database.md).

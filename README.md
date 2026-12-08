@@ -68,6 +68,7 @@ konsulin/
 │  ├─ api/            NestJS backend
 │  └─ web/            React frontend (talks only to the API)
 ├─ docs/modules/      one document per backend module
+├─ docs/database.md   database schema: ERD, tables, constraints, design decisions
 └─ package.json       workspace scripts
 ```
 
