@@ -2,6 +2,8 @@
 
 The lecturer's availability. Meeting times are always negotiated in consultation module, so the only constraint a lecturer sets is a **blackout date**, a day on which no consultation can be requested, proposed or scheduled. Students see the result as **available days**.
 
+![Schedule overview](../assets/schedule-overview.png)
+
 ## Personas
 
 | Persona  | Goal                                                                                |
@@ -33,6 +35,8 @@ The lecturer's availability. Meeting times are always negotiated in consultation
 - `requested` (not expired) without a proposed time, requested for a date in the range.
 
 A request whose date is in the range but whose proposed time is outside it is not affected.
+
+![Available days and affected consultations](../assets/schedule-available-days.png)
 
 Other rules:
 
@@ -70,6 +74,8 @@ Body `{ from, to, reason?, cancelConsultations? }` (one day: `from = to`).
 4. Otherwise cancel the affected ones, skip dates already blocked, insert the rest.
 5. 201 `{ created: [dates], skipped: [dates], cancelledConsultations: [...] }`.
 6. One `consultation.cancelled` event per cancellation → **E7**. A 409 emits nothing.
+
+![Blocking dates with consultations](../assets/schedule-blackout.png)
 
 ### DELETE /me/blackout-dates?from&to (lecturer)
 

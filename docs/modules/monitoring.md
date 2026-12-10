@@ -4,6 +4,8 @@ One read-only list for the lecturer: every student they supervise, across all th
 with the few numbers that show who needs attention (last meeting, open revisions, deadlines).
 It owns no tables; it aggregates consultation, submission and feedback data in one SQL query.
 
+![Monitoring overview](../assets/monitoring-overview.png)
+
 ## Personas
 
 | Persona  | Goal                                                                                                      |
@@ -58,6 +60,8 @@ All responses are wrapped as `{ data, meta }`; errors are `{ statusCode, error, 
 3. Each row: `id, name, nrp, email, cohortYear, studyProgram { id, name, degree }, projects, lastConsultationAt,
 completedConsultations, openRevisions, overdueFolders, nearestDeadline`.
 
+![Listing supervised students](../assets/monitoring-students.png)
+
 **Query parameters**
 
 | Parameter             | Meaning                                                                                                     |
@@ -87,6 +91,8 @@ from a whitelist). Its CTEs:
 | `folders`   | per student: own track folders + shared folders of their projects (not deleted), with whether any version exists                        |
 | `revisions` | per student: `open` + `reopened` items on versions of those folders                                                                     |
 | `monitored` | one row per student with the profile, metrics and student filters (`q`, study program, degree, cohort)                                  |
+
+![Monitoring query](../assets/monitoring-query-pipeline.png)
 
 Metric filters (`hasOpenRevisions`, `overdue`, `noConsultationSince`) apply on `monitored`. Read only; no locks.
 

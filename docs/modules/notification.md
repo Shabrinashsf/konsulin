@@ -4,6 +4,8 @@ Every email the system sends. Other modules never send mail: they emit a domain 
 this module decides who receives it, renders the template (with a calendar invite where it
 makes sense) and sends one email per recipient. It also runs the daily H-1 reminder.
 
+![Email catalogue](../assets/notification-email-map.png)
+
 ## Personas
 
 | Persona  | Goal                                                                                 |
@@ -61,6 +63,8 @@ details vary per kind (requested date and note, proposed time, reason, old → n
 
 ## Calendar invites
 
+![One meeting in everyone's calendar](../assets/notification-ics-lifecycle.png)
+
 - Built by hand in `ics.ts` (RFC 5545, CRLF): `METHOD` REQUEST or CANCEL, `UID {consultationId}@konsulin`,
   `SEQUENCE`, `DTSTART`/`DTEND` in UTC, `SUMMARY`, `DESCRIPTION`, `LOCATION`, `ORGANIZER` the lecturer, `ATTENDEE` the
   recipient, `STATUS` CONFIRMED or CANCELLED. Text is escaped (`\ ; , newline`).
@@ -83,6 +87,8 @@ Service (after commit) → EventEmitter2.emit(event)
   → any error is logged (Logger.error), never thrown to the request
 ```
 
+![From a domain event to emails](../assets/notification-event-email.png)
+
 ### H-1 reminder
 
 ```
@@ -95,6 +101,8 @@ Service (after commit) → EventEmitter2.emit(event)
       RETURNING id
   → load the claimed rows → E8 to all participants of each
 ```
+
+![H-1 reminder](../assets/notification-reminder.png)
 
 - Only rows returned by `RETURNING` are mailed, so running the job twice sends nothing new.
 - A reschedule clears `reminder_sent_at`, so a moved meeting is reminded again.

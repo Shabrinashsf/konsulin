@@ -4,6 +4,8 @@ Accounts and sessions: students register themselves, lecturers are seeded. Login
 short-lived access token and a rotating refresh token in an httpOnly cookie. The module also
 serves the study programs (master data) and the student search used to send invitations.
 
+![Identity overview](../assets/identity-overview.png)
+
 ## Personas
 
 | Persona  | Goal                                                                  |
@@ -22,6 +24,8 @@ serves the study programs (master data) and the student search used to send invi
 - Login returns an access token and sets the refresh-token cookie.
 - The refresh token is rotated on every use; reusing an old one is refused (401).
 - Logout revokes the refresh token and clears the cookie.
+
+![Student registration](../assets/identity-register.png)
 
 **Student search (part of US-03)**
 
@@ -44,22 +48,9 @@ Other rules enforced here:
 
 ## Session flow
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant A as API
-    participant DB as refresh_tokens
-    C->>A: POST /auth/login
-    A->>DB: insert sha256(token), expires in 7 days
-    A-->>C: { accessToken } + cookie refresh_token
-    C->>A: POST /auth/refresh (cookie)
-    A->>DB: claim row (revoked_at = now) if not revoked
-    A->>DB: insert new token
-    A-->>C: new accessToken + new cookie
-    C->>A: POST /auth/refresh (old cookie again)
-    A->>DB: revoke every token of the user
-    A-->>C: 401
-```
+![Access and refresh tokens](../assets/identity-tokens.png)
+
+![Login, refresh and logout](../assets/identity-session.png)
 
 - Access token: JWT `{ sub, role }`, lifetime `JWT_ACCESS_TTL` (15 minutes). Sent as `Authorization: Bearer`.
 - Refresh token: 32 random bytes, stored only as a SHA-256 hash, lifetime `JWT_REFRESH_TTL_DAYS` (7).

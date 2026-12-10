@@ -5,6 +5,8 @@ The student ticks each item off by pointing at the newer version that fixes it, 
 lecturer verifies or reopens it. Feedback is about a document; meeting notes belong to the
 logbook (consultation module).
 
+![Feedback overview](../assets/feedback-overview.png)
+
 ## Personas
 
 | Persona  | Goal                                                                                       |
@@ -23,6 +25,10 @@ logbook (consultation module).
   its items are still `open` (BR-25).
 - Revision items can be filtered by status, student and folder.
 
+![Giving feedback](../assets/feedback-create.png)
+
+![Addressing and reviewing a revision item](../assets/feedback-address-review.png)
+
 ## Business rules
 
 | ID    | Rule                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -34,16 +40,9 @@ logbook (consultation module).
 
 ## Revision item status flow
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> open: lecturer creates feedback
-    open --> addressed: student points at a newer version
-    addressed --> verified: lecturer verifies
-    addressed --> reopened: lecturer reopens
-    reopened --> addressed: student points at an even newer version
-    verified --> [*]
-```
+![Revision item status flow](../assets/feedback-revision-status.png)
+
+![One revision item across versions](../assets/feedback-revision-timeline.png)
 
 ### Transitions
 

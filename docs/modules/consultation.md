@@ -4,6 +4,8 @@ Supervision meetings between a lecturer and the students of a project: a student
 asks for a **date**, both sides negotiate the **time**, and the lecturer closes
 the meeting with a summary that becomes the **logbook**.
 
+![Consultation overview](../assets/consultation-overview.png)
+
 ## Personas
 
 | Persona  | Goal                                                                                       |
@@ -24,6 +26,12 @@ the meeting with a summary that becomes the **logbook**.
 - Agreed/scheduled/rescheduled emails carry an `.ics` `REQUEST` + Google Calendar link; cancelling an agreed meeting carries an `.ics` `CANCEL`.
 - The day before an agreed meeting, everyone involved gets a reminder (08:00 WIB).
 
+![Negotiating the time](../assets/consultation-negotiation.png)
+
+![Asking for a date and negotiating the time](../assets/consultation-request-negotiation.png)
+
+![Scheduling, rescheduling and cancelling](../assets/consultation-schedule-reschedule-cancel.png)
+
 **US-06 Completion and logbook**
 
 - An `approved` consultation whose start has passed can be marked `completed` with a plain-text summary.
@@ -31,6 +39,10 @@ the meeting with a summary that becomes the **logbook**.
 
 The logbook has no table of its own: it is a query over `completed` consultations.
 It differs from feedback, which comments on a **draft version**; the logbook records **meetings**.
+
+![From an approved meeting to the logbook](../assets/consultation-approved-to-logbook.png)
+
+![Completing a meeting and the logbook](../assets/consultation-complete-logbook.png)
 
 ## Business rules
 
@@ -49,61 +61,44 @@ It differs from feedback, which comments on a **draft version**; the logbook rec
 
 ## Status flow
 
-```mermaid
-stateDiagram-v2
-    direction LR
-
-    [*] --> requested: student asks for a date
-    [*] --> approved: lecturer schedules directly
-
-    state requested {
-        state "Lecturer's turn" as lecturerTurn
-        state "Student's turn" as studentTurn
-        [*] --> lecturerTurn
-        lecturerTurn --> studentTurn: lecturer proposes a time
-        studentTurn --> lecturerTurn: student proposes another time
-    }
-
-    requested --> approved: accept the other side's proposal
-    requested --> rejected: lecturer rejects on their turn
-    requested --> cancelled: student or lecturer cancels
-    requested --> expired: date passed, no live proposal
-
-    approved --> approved: lecturer reschedules
-    approved --> completed: lecturer completes after the start
-    approved --> cancelled: cancel before the start
-
-    rejected --> [*]
-    completed --> [*]
-    cancelled --> [*]
-    expired --> [*]
-
-    classDef derived stroke-dasharray: 5 5
-    class expired derived
-    note right of expired
-        Derived on read, never stored.
-        Frees the student to ask again.
-    end note
-```
+![Consultation status flow](../assets/consultation-status.png)
 
 `rejected`, `completed`, `cancelled` and `expired` are final. While `requested`, the turn comes from
 `proposed_by` and is returned as `turn`: none or the student's proposal → lecturer's turn; the lecturer's proposal → student's turn.
 
 ### Transitions
 
-| From                   | To          | Action                  | Who                     | Condition                                                                 | Endpoint                                    |
-| ---------------------- | ----------- | ----------------------- | ----------------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
-| —                      | `requested` | ask for a date          | student (member)        | date today–60 days, not blacklisted, no live request (BR-19)              | `POST /projects/:id/consultations`          |
-| —                      | `approved`  | schedule directly       | lecturer                | valid time, not blacklisted, no overlap                                   | `POST /projects/:id/consultations/schedule` |
-| `requested`            | `requested` | propose a time          | party whose turn it is  | valid time, not blacklisted, no overlap; lecturer adds a location if none | `POST /consultations/:id/propose`           |
-| `requested`            | `approved`  | accept the proposal     | party whose turn it is  | proposal exists and not passed, location set, no overlap                  | `POST /consultations/:id/accept`            |
-| `requested`            | `rejected`  | reject (with reason)    | lecturer, on their turn | not expired                                                               | `POST /consultations/:id/reject`            |
-| `requested`            | `cancelled` | cancel                  | requester or lecturer   | not expired                                                               | `POST /consultations/:id/cancel`            |
-| `requested`            | `expired`   | — (derived)             | system                  | date passed and no proposal, or the last one passed (BR-21)               | —                                           |
-| `approved`             | `approved`  | reschedule              | lecturer                | valid time, not blacklisted, no overlap; `.ics` sequence + 1              | `POST /consultations/:id/reschedule`        |
-| `approved`             | `completed` | complete (with summary) | lecturer                | start has passed (BR-09)                                                  | `POST /consultations/:id/complete`          |
-| `approved`             | `cancelled` | cancel                  | requester or lecturer   | not started yet                                                           | `POST /consultations/:id/cancel`            |
-| `requested`/`approved` | `cancelled` | auto-cancel             | system                  | blackout confirmed (BR-10), requester removed or project deleted (BR-22)  | schedule / project modules                  |
+Every proposed time, direct schedule and reschedule must also be: 15 minutes–4 hours on one WIB date, starting
+1 hour–60 days from now, not on a blackout date, and not overlapping another `approved` meeting of the lecturer
+(BR-06, BR-07, BR-20). Endpoints are listed under [Endpoints](#endpoints).
+
+**Entering the flow**
+
+| Action            | Who              | Result      | Specific conditions                                           |
+| ----------------- | ---------------- | ----------- | ------------------------------------------------------------- |
+| Ask for a date    | student (member) | `requested` | date today–60 days, not blacklisted, no live request (BR-19)  |
+| Schedule directly | lecturer         | `approved`  | the student is an active member                               |
+
+**From `requested`**
+
+| Action                  | Who                     | Result      | Specific conditions                                              |
+| ----------------------- | ----------------------- | ----------- | ---------------------------------------------------------------- |
+| Propose a time          | party whose turn it is  | `requested` | the lecturer adds a location if none is set yet                  |
+| Accept the proposal     | party whose turn it is  | `approved`  | the proposal exists and has not passed; a location is set        |
+| Reject (with reason)    | lecturer, on their turn | `rejected`  | not expired                                                      |
+| Cancel                  | requester or lecturer   | `cancelled` | not expired                                                      |
+| Expire (derived)        | system                  | `expired`   | date passed and no proposal, or the last one passed (BR-21)      |
+
+**From `approved`**
+
+| Action                  | Who                   | Result      | Specific conditions                  |
+| ----------------------- | --------------------- | ----------- | ------------------------------------ |
+| Reschedule              | lecturer              | `approved`  | `.ics` sequence + 1                  |
+| Complete (with summary) | lecturer              | `completed` | the start has passed (BR-09)         |
+| Cancel                  | requester or lecturer | `cancelled` | not started yet                      |
+
+**Automatic cancellation:** `requested` or `approved` → `cancelled` by the system when a blackout is confirmed
+(BR-10), or when the requester is removed from the project or the project is deleted (BR-22).
 
 ## Access
 

@@ -4,6 +4,8 @@ Drafts are collected in **folders** (one per deliverable, optionally with a dead
 upload to a folder is a new immutable **version** (v1, v2, …), so the history of a draft is
 never lost and feedback always points at the exact file it was given on.
 
+![Submission overview](../assets/submission-overview.png)
+
 ## Personas
 
 | Persona  | Goal                                                                                    |
@@ -36,6 +38,8 @@ never lost and feedback always points at the exact file it was given on.
 | BR-24 | Deadline status, derived on read: `none` (no deadline), `submitted` (a version uploaded on or before the deadline), `late` (first version after the deadline), `upcoming` (no version, deadline ahead), `overdue` (no version, deadline passed). Every version carries `late` when uploaded after the deadline. The `overdue` filter returns `overdue` folders only.                                                                                                                                                                                                                                                                                                    |
 
 ## Deadline status
+
+![Deadline status](../assets/submission-deadline-status.png)
 
 | `deadlineAt` | First version         | Now vs deadline | `deadlineStatus` |
 | ------------ | --------------------- | --------------- | ---------------- |
@@ -120,6 +124,8 @@ JwtAuthGuard → RolesGuard (student) → UploadAccessGuard (folder readable, el
 → 201 version
 ```
 
+![Uploading a new version](../assets/submission-upload.png)
+
 - The original name (cut to 255 characters, extension kept) is stored only as `original_name`, never used as a path.
 - MIME type comes from detection, not from the browser.
 
@@ -130,6 +136,8 @@ JwtAuthGuard → RolesGuard (student) → UploadAccessGuard (folder readable, el
    `Content-Disposition: attachment; filename*=UTF-8''…` (RFC 5987).
 3. The file is read with the driver recorded on the version (local disk or R2 `GetObject`); a version on R2 while the
    R2 variables are not set → 503 `STORAGE_UNAVAILABLE`.
+
+![Downloading a version](../assets/submission-download.png)
 
 ## Emails
 

@@ -5,6 +5,8 @@ invitation. The project type decides the required degree and the **track mode**,
 other module uses for privacy: on `individual` projects each student's work is private, on
 `shared` projects members see everything.
 
+![Project overview](../assets/project-overview.png)
+
 ## Personas
 
 | Persona  | Goal                                                                               |
@@ -31,6 +33,8 @@ other module uses for privacy: on `individual` projects each student's work is p
 - The student answers with one endpoint: `accept` or `decline`. The lecturer can revoke a pending one.
 - No two pending invitations for the same student and project; members cannot be invited again (409).
 
+![Inviting a student](../assets/project-invitation.png)
+
 ### Project types
 
 | Type                       | Label                | Degree | Track mode   |
@@ -49,6 +53,8 @@ other module uses for privacy: on `individual` projects each student's work is p
 The mapping lives in code (`PROJECT_TYPE_RULES`), not in a table; every project response includes `label`,
 `requiredDegree` and `trackMode`.
 
+![Project types and track mode](../assets/project-types-track-mode.png)
+
 ## Business rules
 
 | ID    | Rule                                                                                                                                                                                                                          |
@@ -62,28 +68,11 @@ The mapping lives in code (`PROJECT_TYPE_RULES`), not in a table; every project 
 | BR-17 | Degree-specific types only accept students of that degree (400 `DEGREE_MISMATCH`). General types accept any degree.                                                                                                           |
 | BR-22 | Removing a member or deleting the project cancels the active consultations involved in the same transaction → E7 (see the consultation module).                                                                               |
 
+![Removing a member or deleting a project](../assets/project-remove-member.png)
+
 ## Invitation status flow
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> pending: lecturer invites
-    pending --> accepted: student accepts (becomes a member)
-    pending --> declined: student declines
-    pending --> revoked: lecturer revokes
-    pending --> expired: 7 days passed
-    accepted --> [*]
-    declined --> [*]
-    revoked --> [*]
-    expired --> [*]
-
-    classDef derived stroke-dasharray: 5 5
-    class expired derived
-    note right of expired
-        Derived on read, never stored.
-        A new invitation can be sent.
-    end note
-```
+![Invitation status flow](../assets/project-invitation-status.png)
 
 Every status except `pending` is final. Acting on a non-pending invitation → 409 `INVITATION_NOT_PENDING`;
 on an expired one → 409 `INVITATION_EXPIRED`.
